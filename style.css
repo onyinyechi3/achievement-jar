@@ -7,7 +7,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #6637ca;outline-offset:4p
 .masthead{height:84px;display:flex;justify-content:space-between;align-items:center;max-width:1160px;margin:auto;padding:0 26px}
 .brand{display:inline-flex;align-items:center;color:inherit;text-decoration:none;font-weight:800;font-size:25px;letter-spacing:-1.4px}
 .period{color:#7e51c8}
-.edition{font-size:11px;letter-spacing:.19em;font-weight:800;color:#564a65}
 .desk{max-width:1120px;margin:12px auto 30px;width:calc(100% - 48px);display:grid;grid-template-columns:1.09fr 1fr;border:1px solid #302644;border-radius:25px;overflow:hidden;box-shadow:0 8px 0 #3226431c,0 20px 45px #3e295911}
 .display{position:relative;background:radial-gradient(ellipse at 48% 61%,#f7eeff 0,#e9e1ff 52%,#ded0fa 100%);padding:28px 30px 25px;display:flex;flex-direction:column;min-width:0}
 .display-top,.display-bottom{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -70,7 +69,7 @@ dialog::backdrop{background:#271b46a6;backdrop-filter:blur(4px)}
 #read-text{font:26px/1.35 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto}
 .read-again{background:#fff7;border:1px solid #35244975;border-radius:30px;font-size:13px;font-weight:800;padding:10px 14px}
 @media(max-width:750px){
- .masthead{height:60px;padding:0 19px}.brand{font-size:22px}.edition{font-size:9px}
+ .masthead{height:60px;padding:0 19px}.brand{font-size:22px}
  .desk{grid-template-columns:1fr;width:calc(100% - 30px);max-width:470px;margin:3px auto 22px;border-radius:19px}
  .display{padding:15px 16px 13px}.display-top h1{font-size:18px}.stage{min-height:0;height:clamp(220px,62vw,295px);flex:none}.jar{width:min(71%,260px);margin-top:0}
  .spark{font-size:29px}.spark-right{font-size:22px}.spark-small{font-size:15px}
