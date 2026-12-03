@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fffaf0">
+<title>Little Wins — Achievement Jar</title>
+<meta name="description" content="A little jar for the good stuff you did.">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <a class="brand" href="./" aria-label="Little Wins home"><span aria-hidden="true">✳</span> little wins<span class="period">.</span></a>
+  <span class="edition">THE ACHIEVEMENT JAR</span>
+</header>
+<main class="desk">
+  <section class="display" aria-labelledby="jar-heading">
+    <div class="display-top">
+      <h1 id="jar-heading">My jar</h1>
+      <span class="count" id="count" aria-live="polite">0 wins</span>
+    </div>
+    <div class="stage" id="stage">
+      <span class="spark spark-left" aria-hidden="true">✧</span>
+      <span class="spark spark-right" aria-hidden="true">✦</span>
+      <span class="spark spark-small" aria-hidden="true">✧</span>
+      <div class="jar" id="jar">
+        <div class="ground" aria-hidden="true"></div>
+        <div class="glass-back" aria-hidden="true"></div>
+        <div class="mouth" id="mouth" aria-hidden="true"></div>
+        <div class="pile" id="pile" aria-hidden="true"></div>
+        <div class="glass-front" aria-hidden="true"></div>
+        <button class="cork" id="cork" type="button" aria-label="Open cork lid" aria-pressed="false"></button>
+        <span class="jar-label" aria-hidden="true">good stuff <b>♡</b></span>
+      </div>
+    </div>
+    <div class="display-bottom">
+      <p id="jar-hint">Tap the cork to open your jar.</p>
+      <button id="shake" class="shake" type="button" disabled><span aria-hidden="true">⟳</span> Shake &amp; read</button>
+    </div>
+  </section>
+  <section class="writing" aria-labelledby="note-heading">
+    <div class="writing-inner">
+      <div class="intro">
+        <h2 id="note-heading">What went <em>right?</em></h2>
+        <p>Big, small, or somewhere in between.</p>
+      </div>
+      <form id="compose">
+        <div class="palette" role="group" aria-label="Paper color">
+          <span>Pick a paper</span>
+          <div id="swatches" class="swatches"></div>
+        </div>
+        <div class="paper" id="paper">
+          <span class="tape" aria-hidden="true"></span>
+          <label for="note">TODAY I…</label>
+          <textarea id="note" maxlength="240" placeholder="Did the thing I kept putting off…" required></textarea>
+          <span class="length" id="length" aria-hidden="true">0 / 240</span>
+        </div>
+        <button class="toss" id="toss" type="submit"><span>Fold &amp; toss</span><span aria-hidden="true">↗</span></button>
+        <p class="save-status" id="status" role="status">Saved in this browser.</p>
+      </form>
+    </div>
+  </section>
+</main>
+<dialog id="reader" aria-labelledby="reader-title">
+  <form method="dialog" class="read-paper" id="read-paper">
+    <button class="close" aria-label="Close note">×</button>
+    <p class="read-title" id="reader-title">LOOK WHAT YOU DID</p>
+    <p id="read-text"></p>
+    <button class="read-again" id="again" type="button">Pick another</button>
+  </form>
+</dialog>
+</body>
+</html>
