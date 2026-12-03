@@ -199,6 +199,32 @@ const openCard = 'rotate(-3deg)';
 const play = (element, frames, duration) =>
   element.animate(frames, {duration, easing: 'ease-in-out'}).finished;
 
+async function shakeJar() {
+  const duration = 680;
+  const jarMotion = play(jar, [0, -8, 8, -6, 3, 0, 0].map((angle) => ({
+    transform: 'rotate(' + angle + 'deg)'
+  })), duration);
+  const noteMotions = Array.from(pile.children, (folded, index) => {
+    const angle = position(index).angle;
+    const drift = 9 + (index * 7) % 15;
+    const lift = 10 + (index * 11) % 17;
+    const twist = index % 2 === 0 ? 1 : -1;
+    const pose = (x, y, rotate, offset) => ({
+      transform: 'translate(' + x + 'px,' + y + 'px) rotate(' + (angle + rotate) + 'deg)',
+      offset
+    });
+    return play(folded, [
+      pose(0, 0, 0, 0),
+      pose(drift, -lift * .64, twist * 19, .17 + (index % 3) * .02),
+      pose(-drift, -lift, -twist * 25, .39 + (index % 3) * .02),
+      pose(drift * .52, -lift * .32, twist * 13, .62),
+      pose(-drift * .22, -lift * .15, -twist * 6, .81),
+      pose(0, 0, 0, 1)
+    ], duration);
+  });
+  await Promise.all([jarMotion, ...noteMotions]);
+}
+
 async function keepJarInView() {
   const rim = byId('mouth').getBoundingClientRect();
   if (rim.top < 22 || rim.bottom > window.innerHeight - 24) {
@@ -321,9 +347,7 @@ async function drawNote(returning, keyboardActivation = false) {
     if (returning) await animateReadEnvelope(false);
 
     await moveLid(false);
-    await play(jar, [0, -8, 8, -6, 3, 0].map((angle) => ({
-      transform: 'rotate(' + angle + 'deg)'
-    })), 440);
+    await shakeJar();
     await moveLid(true);
 
     pickNote();
