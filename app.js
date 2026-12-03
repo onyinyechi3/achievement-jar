@@ -38,6 +38,12 @@ function setLid(open) {
   cork.setAttribute('aria-label', open ? 'Close cork lid' : 'Open cork lid');
   byId('jar-hint').textContent = open ? 'Cork’s off!' : 'Tap the cork to open your jar.';
 }
+async function moveLid(open) {
+  setLid(open);
+  // Read the updated style so the cork transition is registered before waiting.
+  void cork.offsetWidth;
+  await Promise.allSettled(cork.getAnimations().map((animation) => animation.finished));
+}
 function updateLength() {
   byId('length').textContent = note.value.length + ' / 240';
   note.setCustomValidity('');
@@ -263,10 +269,11 @@ async function exchangeNote() {
       {transform: atRim, offset: .66}, dip
     ], 470);
     flyer.style.visibility = 'hidden';
-    await move(jar, [
-      {transform: 'rotate(0deg)'}, {transform: 'rotate(-2deg)'},
-      {transform: 'rotate(2deg)'}, {transform: 'rotate(0deg)'}
-    ], 200);
+    await moveLid(false);
+    await move(jar, [0, -7, 7, -5, 3, 0].map((angle) => ({
+      transform: 'rotate(' + angle + 'deg)'
+    })), 400);
+    await moveLid(true);
 
     pickNote();
     picked = true;
