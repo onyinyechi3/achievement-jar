@@ -95,16 +95,16 @@ dialog::backdrop{background:#271b46a6;backdrop-filter:blur(4px)}
  clip-path:polygon(17% 7.5%,23% 9.4%,37% 11.1%,50% 11.7%,63% 11.1%,77% 9.4%,83% 7.5%,83% 10.6%,77% 13%,63% 14.7%,50% 15.2%,37% 14.7%,23% 13%,17% 10.6%);
 }
 .cork{
- left:23%;width:54%;top:17.8%;height:16%;border-radius:0;box-shadow:none;
+ left:23%;width:54%;top:17.8%;height:20.5%;border-radius:0;box-shadow:none;
  background:url(cork.jpg) center/100% 100% no-repeat;
  clip-path:polygon(0 24%,5% 14%,16% 6%,32% 1%,52% 0,72% 3%,87% 10%,96% 17%,100% 25%,98% 42%,95% 59%,91% 83%,84% 90%,70% 96%,52% 99%,33% 97%,19% 93%,11% 86%,6% 59%);
  filter:drop-shadow(0 3px 2px #33223a70);
 }
 .cork[aria-pressed=false]{
- clip-path:polygon(0 24%,5% 14%,16% 6%,32% 1%,52% 0,72% 3%,87% 10%,96% 17%,100% 25%,98% 42%,95% 59%,91% 65%,84% 69%,70% 73%,52% 75%,33% 73%,19% 69%,11% 65%,6% 59%);
+ background-image:linear-gradient(to bottom,transparent 54%,#d9d1ef00 55%,#e9deff45 67%,#aaa0c64d 96%),url(cork.jpg);
  filter:none;
 }
-.cork[aria-pressed=true]{transform:translate(49%,-115%) rotate(20deg)}
+.cork[aria-pressed=true]{transform:translate(49%,-105%) rotate(20deg)}
 .cork:focus-visible{filter:brightness(1.18) saturate(1.4)}
 .pile{inset:43% 11% 11%;border-radius:23% 23% 16% 16% / 19% 19% 12% 12%}
 
