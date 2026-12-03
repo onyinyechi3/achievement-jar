@@ -43,7 +43,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #6637ca;outline-offset:4p
 .intro h2{font-family:"Playfair Display",Georgia,serif;font-size:clamp(36px,4.5vw,59px);font-weight:600;line-height:1.03;letter-spacing:-.055em;margin:0;text-wrap:balance}
 .intro p{font-family:"Plus Jakarta Sans",sans-serif;font-size:15px;font-weight:400;color:#66636b;line-height:1.45;margin:7px 0 0}
 .palette{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:24px}
-.palette>span{font-weight:800;font-size:14px;white-space:nowrap}
+.palette>span{font-weight:600;font-size:14px;white-space:nowrap}
 .swatches{display:flex;gap:clamp(4px,1.15vw,12px);align-items:center}
 .swatch{width:29px;height:29px;border-radius:7px;border:1px solid #4937525c;background:var(--swatch);transform:rotate(var(--tilt));box-shadow:0 2px 0 #38263825}
 .swatch[aria-pressed=true]{outline:1.5px solid #2d223b;outline-offset:3px}
