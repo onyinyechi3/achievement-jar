@@ -140,5 +140,5 @@ dialog.exchanging::backdrop{background:#271b460f;backdrop-filter:none}
 }
 
 .sound-toggle{min-height:34px;padding:5px 11px;border:1px solid #55427155;border-radius:100px;background:#fff7;font-size:13px;font-weight:700}
-.sound-toggle[aria-pressed=false]{color:#695a73;background:transparent}
+.sound-toggle[aria-pressed=false]{color:#57545c;background:#e9e7ea;border-color:#aaa6af}
 .folded{bottom:auto;transform:translate(-50%,-50%) rotate(var(--angle))}
