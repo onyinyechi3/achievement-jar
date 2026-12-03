@@ -10,7 +10,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #6637ca;outline-offset:4p
 .desk{max-width:1120px;margin:12px auto 30px;width:calc(100% - 48px);display:grid;grid-template-columns:1.09fr 1fr;border:1px solid #302644;border-radius:25px;overflow:hidden;box-shadow:0 8px 0 #3226431c,0 20px 45px #3e295911}
 .display{position:relative;background:radial-gradient(ellipse at 48% 61%,#f7eeff 0,#e9e1ff 52%,#ded0fa 100%);padding:28px 30px 25px;display:flex;flex-direction:column;min-width:0}
 .display-top,.display-bottom{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.display-top h1{font-family:"Avenir Next",Avenir,"Trebuchet MS",sans-serif;font-size:21px;margin:0;font-weight:800;letter-spacing:.19em}
+.display-top h1{font-size:21px;margin:0;font-weight:800;letter-spacing:-.5px}
 .count{font-size:13px;font-weight:800;padding:6px 12px;background:#fff8;border:1px solid #35274855;border-radius:30px;white-space:nowrap}
 .stage{position:relative;display:grid;place-items:center;min-height:440px;flex:1;isolation:isolate}
 .jar{width:min(78%,365px);aspect-ratio:1/1.08;position:relative;margin-top:10px}
