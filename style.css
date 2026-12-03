@@ -109,6 +109,8 @@ dialog::backdrop{background:#271b46a6;backdrop-filter:blur(4px)}
 .pile{inset:43% 11% 11%;border-radius:23% 23% 16% 16% / 19% 19% 12% 12%}
 
 dialog::backdrop{transition:background .22s,backdrop-filter .22s}
+/* The dialog can receive initial focus while its note controls are hidden. */
+dialog.exchanging:focus{outline:none}
 dialog.exchanging::backdrop{background:#271b460f;backdrop-filter:none}
 .exchange-flight{width:clamp(54px,18vw,96px);height:clamp(34px,10vw,58px)}
 
