@@ -35,6 +35,7 @@ try {
 }
 if (!storageAvailable) status.textContent = 'Browser storage is unavailable.';
 function setLid(open) {
+  if ((cork.getAttribute('aria-pressed') === 'true') !== open) sound(open ? 'open' : 'close');
   cork.setAttribute('aria-pressed', String(open));
   cork.setAttribute('aria-label', open ? 'Close cork lid' : 'Open cork lid');
   byId('jar-hint').textContent = open ? 'Cork’s off!' : 'Tap the cork to open your jar.';
@@ -70,31 +71,173 @@ const swatches = colors.map(([name, color], index) => {
   byId('swatches').append(swatch);
   return swatch;
 });
-function position(index) {
-  const column = index % 4;
-  const row = Math.floor(index / 4);
-  const offset = (index * 17 % 11) - 5;
-  return {
-    left: 5 + column * 21 + offset,
-    bottom: 1 + row * 9 + offset * .65,
-    angle: (index * 49 + 15) % 94 - 47
-  };
-}
 const maxVisible = 32;
+const papers = [];
+const radius = 7;
+const gravity = 540;
+const soundToggle = byId('sound-toggle');
+let soundEnabled = true;
+let audio;
+let noise;
+try {
+  soundEnabled = localStorage.getItem('little-wins-sound') !== 'off';
+} catch {}
+soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+
+function unlockSound() {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!soundEnabled || !Audio) return;
+  try {
+    audio ??= new Audio();
+    if (audio.state !== 'running') audio.resume().catch(() => {});
+  } catch {}
+}
+function sound(kind, strength = 1) {
+  if (!soundEnabled || audio?.state !== 'running') return;
+  const settings = {
+    fold: [1200, .11, .075],
+    open: [540, .075, .11],
+    close: [300, .055, .09],
+    impact: [440, .045, .065],
+    shake: [850, .08, .045]
+  };
+  const [frequency, duration, volume] = settings[kind];
+  if (!noise) {
+    noise = audio.createBuffer(1, Math.ceil(audio.sampleRate * .15), audio.sampleRate);
+    const samples = noise.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  }
+  const source = audio.createBufferSource();
+  const filter = audio.createBiquadFilter();
+  const gain = audio.createGain();
+  const time = audio.currentTime;
+  source.buffer = noise;
+  filter.type = 'bandpass';
+  filter.frequency.value = frequency;
+  filter.Q.value = kind === 'open' ? 3 : .8;
+  gain.gain.setValueAtTime(Math.max(.001, volume * strength), time);
+  gain.gain.exponentialRampToValueAtTime(.001, time + duration);
+  source.connect(filter).connect(gain).connect(audio.destination);
+  source.start(time);
+  source.stop(time + duration);
+}
+soundToggle.addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+  try { localStorage.setItem('little-wins-sound', soundEnabled ? 'on' : 'off'); } catch {}
+  if (soundEnabled) unlockSound();
+});
+
+function addPaper(entry, x, y, vx = 0, vy = 0) {
+  if (papers.length >= maxVisible) papers.shift().element.remove();
+  const element = document.createElement('div');
+  element.className = 'folded';
+  element.style.setProperty('--fold', colors[entry.color][1]);
+  const body = {entry, element, x, y, vx, vy, angle: ((papers.length * 49 + 15) % 94 - 47), spin: vx * 1.8};
+  pile.append(element);
+  papers.push(body);
+  return body;
+}
+function updatePaperElements(height) {
+  for (const body of papers) {
+    body.element.style.left = body.x + '%';
+    body.element.style.top = (body.y / height * 100) + '%';
+    body.element.style.setProperty('--angle', body.angle + 'deg');
+  }
+}
+function stepPaper(dt, height, accelerationX = 0, accelerationY = 0) {
+  let impact = 0;
+  for (const body of papers) {
+    body.vx += accelerationX * dt;
+    body.vy += (gravity + accelerationY) * dt;
+    body.vx *= Math.exp(-1.7 * dt);
+    body.vy *= Math.exp(-.65 * dt);
+    body.spin *= Math.exp(-2.7 * dt);
+    body.x += body.vx * dt;
+    body.y += body.vy * dt;
+    body.angle += body.spin * dt;
+    if (body.x < radius || body.x > 100 - radius) {
+      impact = Math.max(impact, Math.abs(body.vx));
+      body.x = Math.max(radius, Math.min(100 - radius, body.x));
+      body.vx *= -.31;
+      body.spin += body.vx * 1.4;
+    }
+    if (body.y < radius || body.y > height - radius) {
+      impact = Math.max(impact, Math.abs(body.vy));
+      body.y = Math.max(radius, Math.min(height - radius, body.y));
+      body.vy = Math.abs(body.vy) > 20 ? body.vy * -.35 : 0;
+      body.vx *= .68;
+      body.spin += body.vx * .5;
+    }
+  }
+  for (let i = 0; i < papers.length; i++) {
+    for (let j = i + 1; j < papers.length; j++) {
+      const a = papers[i], b = papers[j];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance >= radius * 2) continue;
+      const nx = distance ? dx / distance : 1;
+      const ny = distance ? dy / distance : 0;
+      const overlap = (radius * 2 - distance) * .5;
+      a.x -= overlap * nx; a.y -= overlap * ny;
+      b.x += overlap * nx; b.y += overlap * ny;
+      const speed = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+      if (speed >= 0) continue;
+      impact = Math.max(impact, -speed);
+      const impulse = -speed * .63;
+      a.vx -= impulse * nx; a.vy -= impulse * ny;
+      b.vx += impulse * nx; b.vy += impulse * ny;
+      a.spin -= impulse * .4; b.spin += impulse * .4;
+    }
+  }
+  return impact;
+}
+function paperHeight() {
+  const bounds = pile.getBoundingClientRect();
+  return bounds.height * 100 / bounds.width;
+}
 function render() {
   byId('count').textContent = notes.length + (notes.length === 1 ? ' win' : ' wins');
   shake.disabled = busy || notes.length === 0;
   jar.classList.toggle('has-notes', notes.length > 0);
-  pile.replaceChildren(...notes.slice(-maxVisible).map((entry, index) => {
-    const folded = document.createElement('div');
-    folded.className = 'folded';
-    const spot = position(index);
-    folded.style.left = spot.left + '%';
-    folded.style.bottom = spot.bottom + '%';
-    folded.style.setProperty('--angle', spot.angle + 'deg');
-    folded.style.setProperty('--fold', colors[entry.color][1]);
-    return folded;
-  }));
+  const height = paperHeight();
+  for (const entry of notes.slice(-maxVisible)) {
+    if (papers.some((body) => body.entry === entry)) continue;
+    const i = papers.length;
+    addPaper(entry, 16 + (i % 5) * 17, Math.max(radius, height - 10 - Math.floor(i / 5) * 13));
+  }
+  updatePaperElements(height);
+}
+async function simulatePile(shaking = false) {
+  const height = paperHeight();
+  let elapsed = 0, previous = 0, lastSound = -1;
+  try {
+    const start = await new Promise(requestAnimationFrame);
+    while (elapsed < (shaking ? 1.28 : .68)) {
+      const now = await new Promise(requestAnimationFrame);
+      elapsed = (now - start) / 1000;
+      const drive = shaking && elapsed < .59 ? Math.sin(elapsed * Math.PI / .59) : 0;
+      const oscillation = elapsed * 31;
+      const accelerationX = 1650 * Math.sin(oscillation) * drive;
+      const accelerationY = -1120 * Math.cos(oscillation * 2) * drive;
+      let impact = 0;
+      let remaining = Math.min(elapsed - previous, .05);
+      while (remaining > 0) {
+        const dt = Math.min(remaining, 1 / 120);
+        impact = Math.max(impact, stepPaper(dt, height, accelerationX, accelerationY));
+        remaining -= dt;
+      }
+      previous = elapsed;
+      if (shaking) jar.style.transform = 'rotate(' + (Math.sin(oscillation) * drive * 9) + 'deg)';
+      updatePaperElements(height);
+      if (impact > 29 && elapsed - lastSound > .063) {
+        sound(shaking ? 'shake' : 'impact', Math.min(1, impact / 130));
+        lastSound = elapsed;
+      }
+    }
+  } finally {
+    jar.style.transform = '';
+  }
 }
 function lock(locked) {
   busy = locked;
@@ -105,8 +248,10 @@ function lock(locked) {
   shake.disabled = locked || notes.length === 0;
 }
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-async function animateToss(color) {
+async function animateToss(entry) {
   if (reducedMotion.matches) return;
+  const color = colors[entry.color][1];
+  sound('fold');
   const source = paper.getBoundingClientRect();
   const startX = source.left + source.width / 2;
   const startY = source.top + source.height / 2;
@@ -133,22 +278,33 @@ async function animateToss(color) {
     }
     const mouth = byId('mouth').getBoundingClientRect();
     const pileRect = pile.getBoundingClientRect();
-    const spot = position(Math.min(notes.length, maxVisible - 1));
     const jarX = mouth.left + mouth.width / 2;
     const jarY = mouth.top + mouth.height / 2;
-    const endX = pileRect.left + pileRect.width * (spot.left + 12.5) / 100;
-    const endY = pileRect.bottom - pileRect.height * (spot.bottom + 7.5) / 100;
-    const transform = (x, y, angle, size) =>
-      'translate(' + (x - startX) + 'px,' + (y - startY) + 'px) rotate(' + angle + 'deg) scale(' + size + ')';
-    const arcY = Math.max(28, Math.min(startY - 25, jarY - 50));
-    await flyer.animate([
-      {transform: transform(startX, startY - 16, 12, .23)},
-      {transform: transform((startX + jarX) / 2, arcY, -48, .22), offset: .34},
-      {transform: transform(jarX, jarY, 36, .18), offset: .61},
-      {transform: transform(endX, endY, spot.angle - 14, .16), offset: .82},
-      {transform: transform(endX + 4, endY - 17, spot.angle + 7, .16), offset: .91},
-      {transform: transform(endX, endY, spot.angle, .16)}
-    ], {duration: 710, easing: 'linear', fill: 'forwards'}).finished;
+    const launchY = startY - 16;
+    const flightTime = .43;
+    const flightGravity = 1550;
+    const vx = (jarX - startX) / flightTime;
+    const vy = (jarY - launchY - flightGravity * flightTime ** 2 / 2) / flightTime;
+    const dropSpeed = Math.max(90, vy + flightGravity * flightTime);
+    const dropTime = Math.max(0, (Math.sqrt(dropSpeed ** 2 + 2 * flightGravity * Math.max(0, pileRect.top - jarY)) - dropSpeed) / flightGravity);
+    const total = flightTime + dropTime;
+    const frames = Array.from({length: 25}, (_, index) => {
+      const fraction = index / 24;
+      const time = total * fraction;
+      const inNeck = time > flightTime;
+      const fall = time - flightTime;
+      const x = inNeck ? jarX : startX + vx * time;
+      const y = inNeck ? jarY + dropSpeed * fall + flightGravity * fall ** 2 / 2
+        : launchY + vy * time + flightGravity * time ** 2 / 2;
+      const size = .23 - .08 * fraction;
+      return {transform: 'translate(' + (x - startX) + 'px,' + (y - startY) + 'px) rotate(' +
+        (12 + fraction * 145) + 'deg) scale(' + size + ')'};
+    });
+    await flyer.animate(frames, {duration: total * 1000, fill: 'forwards'}).finished;
+    flyer.remove();
+    addPaper(entry, (jarX - pileRect.left) * 100 / pileRect.width, radius,
+      Math.max(-23, Math.min(23, vx * .035)), Math.min(135, (dropSpeed + flightGravity * dropTime) * 100 / pileRect.width));
+    await simulatePile();
   } finally {
     flyer.remove();
     paper.style.opacity = '';
@@ -163,13 +319,14 @@ byId('compose').addEventListener('submit', async (event) => {
     note.reportValidity();
     return;
   }
+  unlockSound();
   const entry = {text, color: selectedColor};
   const wasOpen = cork.getAttribute('aria-pressed') === 'true';
   lock(true);
   note.blur();
   setLid(true);
   try {
-    await animateToss(colors[entry.color][1]);
+    await animateToss(entry);
   } catch {
     // A canceled visual effect should still save the note.
   }
@@ -300,6 +457,7 @@ async function animateReadEnvelope(opening) {
 
 async function drawNote(returning, keyboardActivation = false) {
   if (busy || exchanging || notes.length < (returning ? 2 : 1)) return;
+  unlockSound();
   again.hidden = notes.length < 2;
   const focusAfterReveal = returning && keyboardActivation ? again : readerTitle;
   if (reducedMotion.matches || !readPaper.animate) {
@@ -318,12 +476,14 @@ async function drawNote(returning, keyboardActivation = false) {
   try {
     await keepJarInView();
     reader.classList.add('exchanging');
-    if (returning) await animateReadEnvelope(false);
+    if (returning) {
+      sound('fold');
+      await animateReadEnvelope(false);
+      sound('impact', .6);
+    }
 
     await moveLid(false);
-    await play(jar, [0, -8, 8, -6, 3, 0].map((angle) => ({
-      transform: 'rotate(' + angle + 'deg)'
-    })), 440);
+    await simulatePile(true);
     await moveLid(true);
 
     pickNote();
@@ -331,6 +491,7 @@ async function drawNote(returning, keyboardActivation = false) {
     readPaper.style.visibility = 'hidden';
     if (!reader.open) reader.showModal();
     await animateReadEnvelope(true);
+    sound('fold', .65);
   } catch {
     if (!picked) pickNote();
     if (!reader.open) reader.showModal();
@@ -352,6 +513,9 @@ reader.addEventListener('cancel', (event) => {
   if (exchanging) event.preventDefault();
 });
 reader.addEventListener('close', () => shake.focus());
-cork.addEventListener('click', () => setLid(cork.getAttribute('aria-pressed') !== 'true'));
+cork.addEventListener('click', () => {
+  unlockSound();
+  setLid(cork.getAttribute('aria-pressed') !== 'true');
+});
 note.addEventListener('input', updateLength);
 render();
