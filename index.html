@@ -20,6 +20,7 @@
 <body>
 <header class="masthead">
   <a class="brand" href="./" aria-label="Little Wins home">little wins<span class="period">.</span></a>
+  <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true">Sound</button>
 </header>
 <main class="desk">
   <section class="display" aria-labelledby="jar-heading">
@@ -72,7 +73,7 @@
 <dialog id="reader" aria-labelledby="reader-title">
   <form method="dialog" class="read-paper" id="read-paper">
     <button class="close" aria-label="Close note">×</button>
-    <p class="read-title" id="reader-title">LOOK WHAT YOU DID</p>
+    <p class="read-title" id="reader-title" tabindex="-1" autofocus>LOOK WHAT YOU DID</p>
     <p id="read-text"></p>
     <button class="read-again" id="again" type="button">Pick another</button>
   </form>
