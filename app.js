@@ -16,6 +16,7 @@ const reader = byId('reader');
 const readPaper = byId('read-paper');
 const again = byId('again');
 const closeNote = reader.querySelector('.close');
+const readerTitle = byId('reader-title');
 const status = byId('status');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let storageAvailable = true;
@@ -297,12 +298,14 @@ async function animateReadEnvelope(opening) {
   }
 }
 
-async function drawNote(returning) {
+async function drawNote(returning, keyboardActivation = false) {
   if (busy || exchanging || notes.length < (returning ? 2 : 1)) return;
   again.hidden = notes.length < 2;
+  const focusAfterReveal = returning && keyboardActivation ? again : readerTitle;
   if (reducedMotion.matches || !readPaper.animate) {
     pickNote();
     if (!reader.open) reader.showModal();
+    focusAfterReveal.focus({preventScroll: true});
     return;
   }
 
@@ -339,12 +342,12 @@ async function drawNote(returning) {
     lock(false);
     closeNote.disabled = false;
     again.disabled = false;
-    (returning ? again : closeNote).focus();
+    focusAfterReveal.focus({preventScroll: true});
   }
 }
 
 shake.addEventListener('click', () => drawNote(false));
-again.addEventListener('click', () => drawNote(true));
+again.addEventListener('click', (event) => drawNote(true, event.detail === 0));
 reader.addEventListener('cancel', (event) => {
   if (exchanging) event.preventDefault();
 });
