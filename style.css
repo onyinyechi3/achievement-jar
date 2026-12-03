@@ -31,9 +31,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #6637ca;outline-offset:4p
 .jar-label{position:absolute;z-index:4;top:56%;left:50%;transform:translateX(-50%) rotate(-7deg);white-space:nowrap;padding:8px 15px;background:#fff3c7;border:1px solid #a57e5940;box-shadow:0 2px 3px #2a19452c;font:italic 20px Georgia,serif;color:#4f3857}
 .jar-label b{color:#8b5cc1;font-weight:400}
 .display-bottom p{margin:0;color:#514366;font-size:13px;font-weight:650}
-.shake{border:1px solid #554271;border-radius:100px;background:#fff7;padding:9px 13px;font-size:13px;font-weight:800;white-space:nowrap}
+.shake,.toss{border:1px solid #281840;border-radius:12px;background:#39275c;color:#fff9f0;box-shadow:0 3px 0 #1e142d;font-weight:800}
+.shake:not(:disabled):hover,.toss:not(:disabled):hover{background:#51357e}
+.shake:not(:disabled):active,.toss:not(:disabled):active{box-shadow:none;transform:translateY(3px)}
+.shake{padding:9px 13px;font-size:13px;white-space:nowrap;min-height:40px}
 .shake:disabled{opacity:.53;cursor:default}
-.shake:not(:disabled):hover{background:#fff}
 .writing{border-left:1px solid #302644;background:#fffcf4;display:grid;align-items:center;padding:38px clamp(24px,5vw,68px)}
 .writing-inner{width:100%;max-width:425px;margin:auto}
 .intro{margin-bottom:26px}
@@ -55,9 +57,7 @@ textarea{width:100%;resize:none;border:0;background:transparent;min-height:104px
 textarea:focus{outline:none}
 textarea::placeholder{color:#44334e96}
 .length{align-self:flex-end;color:#453751b0;font-size:11px;margin-top:auto;font-weight:700}
-.toss{margin-top:26px;width:100%;text-align:center;border:1px solid #281840;border-radius:12px;background:#39275c;color:#fff9f0;padding:12px 17px;box-shadow:0 3px 0 #1e142d;font-weight:800;font-size:16px;min-height:50px}
-.toss:hover{background:#51357e}
-.toss:active{box-shadow:none;transform:translateY(3px)}
+.toss{margin-top:26px;width:100%;text-align:center;padding:12px 17px;font-size:16px;min-height:50px}
 .toss:disabled{opacity:.75;cursor:wait}
 .save-status{font-size:12px;text-align:center;color:#695a73;min-height:17px;margin:12px 0 0}
 .flight{position:fixed;z-index:20;pointer-events:none;transform-origin:center;border-radius:3px;background:var(--paper);box-shadow:0 5px 12px #27173842;backface-visibility:hidden;overflow:hidden}
