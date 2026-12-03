@@ -119,3 +119,15 @@ dialog.exchanging::backdrop{background:#271b460f;backdrop-filter:none}
  clip-path:polygon(0 0,100% 0,53% 96%,50% 100%,47% 96%);
  background:linear-gradient(#fff6,#44304a42),var(--paper);
 }
+
+@media(prefers-reduced-motion:no-preference){
+ .is-refresh :is(.masthead,.display-top,.stage,.display-bottom,.writing-inner){
+  animation:refresh-in .42s cubic-bezier(.22,.7,.26,1) backwards;
+ }
+ .is-refresh :is(.display-top,.stage,.display-bottom){animation-delay:55ms}
+ .is-refresh .writing-inner{animation-delay:125ms}
+}
+@keyframes refresh-in{
+ from{opacity:.12;translate:0 9px}
+ to{opacity:1;translate:0 0}
+}
