@@ -82,7 +82,11 @@ let noise;
 try {
   soundEnabled = localStorage.getItem('little-wins-sound') !== 'off';
 } catch {}
-soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+function updateSoundToggle() {
+  soundToggle.textContent = soundEnabled ? 'Sound on' : 'Sound off';
+  soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+}
+updateSoundToggle();
 
 function unlockSound() {
   const Audio = window.AudioContext || window.webkitAudioContext;
@@ -123,7 +127,7 @@ function sound(kind, strength = 1) {
 }
 soundToggle.addEventListener('click', () => {
   soundEnabled = !soundEnabled;
-  soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+  updateSoundToggle();
   try { localStorage.setItem('little-wins-sound', soundEnabled ? 'on' : 'off'); } catch {}
   if (soundEnabled) unlockSound();
 });
