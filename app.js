@@ -13,6 +13,9 @@ const toss = byId('toss');
 const jar = byId('jar');
 const pile = byId('pile');
 const reader = byId('reader');
+const readPaper = byId('read-paper');
+const again = byId('again');
+const closeNote = reader.querySelector('.close');
 const status = byId('status');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let storageAvailable = true;
@@ -20,6 +23,7 @@ let notes = [];
 let busy = false;
 let selectedColor = 0;
 let lastRead = -1;
+let exchanging = false;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
   if (Array.isArray(saved)) {
@@ -182,7 +186,7 @@ function pickNote() {
   lastRead = index;
   const entry = notes[index];
   byId('read-text').textContent = entry.text;
-  byId('read-paper').style.setProperty('--paper', colors[entry.color][1]);
+  readPaper.style.setProperty('--paper', colors[entry.color][1]);
 }
 shake.addEventListener('click', async () => {
   if (busy || !notes.length) return;
@@ -197,10 +201,107 @@ shake.addEventListener('click', async () => {
     lock(false);
   }
   pickNote();
-  byId('again').hidden = notes.length < 2;
+  again.hidden = notes.length < 2;
   reader.showModal();
 });
-byId('again').addEventListener('click', pickNote);
+async function exchangeNote() {
+  if (exchanging || notes.length < 2) return;
+  if (reducedMotion.matches || !readPaper.animate) {
+    pickNote();
+    return;
+  }
+
+  exchanging = true;
+  again.disabled = true;
+  closeNote.disabled = true;
+  const wasOpen = cork.getAttribute('aria-pressed') === 'true';
+  const card = reader.getBoundingClientRect();
+  const x = card.left + card.width / 2;
+  const y = card.top + card.height / 2;
+  const folded = 'translateY(-8px) rotate(12deg) scale(.24,.22)';
+  const flyer = document.createElement('div');
+  flyer.className = 'flight exchange-flight';
+  flyer.setAttribute('aria-hidden', 'true');
+  Object.assign(flyer.style, {left: x + 'px', top: (y - 8) + 'px'});
+  const move = (element, frames, duration, easing = 'ease-in-out') =>
+    element.animate(frames, {duration, easing}).finished;
+  let picked = false;
+
+  try {
+    const mouth = byId('mouth');
+    if (mouth.getBoundingClientRect().top < 22) {
+      byId('stage').scrollIntoView({block: 'center'});
+      await nextFrame();
+    }
+    const rim = mouth.getBoundingClientRect();
+    const jarX = rim.left + rim.width / 2;
+    const jarY = rim.top + rim.height / 2;
+    const landing = pile.getBoundingClientRect();
+    const insideY = landing.bottom - landing.height * .2;
+    const travel = (left, top, rotation, size) =>
+      'translate(-50%,-50%) translate(' + (left - x) + 'px,' +
+      (top - y + 8) + 'px) rotate(' + rotation + 'deg) scale(' + size + ')';
+    const nearCard = travel(x, y - 8, 12, 1);
+    const aboveRim = travel(jarX, jarY - 33, -26, .86);
+    const atRim = travel(jarX, jarY, 22, .78);
+    const inside = travel(jarX + 10, insideY, -16, .64);
+    const dip = {transform: inside, opacity: 0};
+
+    setLid(true);
+    reader.classList.add('exchanging');
+    await move(readPaper, [
+      {transform: 'rotate(-3deg)'},
+      {transform: 'perspective(450px) rotateX(47deg) scaleY(.52)', offset: .45},
+      {transform: folded}
+    ], 320);
+
+    readPaper.style.visibility = 'hidden';
+    flyer.style.setProperty('--paper', colors[notes[lastRead].color][1]);
+    reader.append(flyer);
+    await move(flyer, [
+      {transform: nearCard}, {transform: aboveRim, offset: .45},
+      {transform: atRim, offset: .66}, dip
+    ], 470);
+    flyer.style.visibility = 'hidden';
+    await move(jar, [
+      {transform: 'rotate(0deg)'}, {transform: 'rotate(-2deg)'},
+      {transform: 'rotate(2deg)'}, {transform: 'rotate(0deg)'}
+    ], 200);
+
+    pickNote();
+    picked = true;
+    flyer.style.setProperty('--paper', colors[notes[lastRead].color][1]);
+    flyer.style.visibility = '';
+    await move(flyer, [
+      dip, {transform: atRim, opacity: 1, offset: .3},
+      {transform: aboveRim, offset: .52}, {transform: nearCard}
+    ], 460);
+
+    flyer.remove();
+    setLid(wasOpen);
+    readPaper.style.visibility = '';
+    await move(readPaper, [
+      {transform: folded},
+      {transform: 'perspective(450px) rotateX(38deg) scaleY(.58)', offset: .55},
+      {transform: 'rotate(-3deg)'}
+    ], 320);
+  } catch {
+    if (!picked) pickNote();
+  } finally {
+    flyer.remove();
+    readPaper.style.visibility = '';
+    reader.classList.remove('exchanging');
+    setLid(wasOpen);
+    exchanging = false;
+    closeNote.disabled = false;
+    again.disabled = false;
+    again.focus();
+  }
+}
+again.addEventListener('click', exchangeNote);
+reader.addEventListener('cancel', (event) => {
+  if (exchanging) event.preventDefault();
+});
 reader.addEventListener('close', () => shake.focus());
 cork.addEventListener('click', () => setLid(cork.getAttribute('aria-pressed') !== 'true'));
 note.addEventListener('input', updateLength);
