@@ -39,9 +39,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #6637ca;outline-offset:4p
 .shake:not(:disabled):hover{background:#fff}
 .writing{border-left:1px solid #302644;background:#fffcf4;display:grid;align-items:center;padding:38px clamp(24px,5vw,68px)}
 .writing-inner{width:100%;max-width:425px;margin:auto}
-.intro h2{font-family:Georgia,serif;font-size:clamp(33px,5vw,65px);font-weight:500;line-height:.96;letter-spacing:-.074em;margin:0}
-.intro em{color:#6841a7;font-weight:500}
-.intro p{font-size:15px;color:#685972;margin:14px 0 24px}
+.intro{margin-bottom:26px}
+.intro h2{font-family:"Playfair Display",Georgia,serif;font-size:clamp(36px,4.5vw,59px);font-weight:600;line-height:1.03;letter-spacing:-.055em;margin:0;text-wrap:balance}
+.intro p{font-family:"Plus Jakarta Sans",sans-serif;font-size:15px;font-weight:400;color:#66636b;line-height:1.45;margin:7px 0 0}
 .palette{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:24px}
 .palette>span{font-weight:800;font-size:14px;white-space:nowrap}
 .swatches{display:flex;gap:clamp(4px,1.15vw,12px);align-items:center}
@@ -77,7 +77,7 @@ dialog::backdrop{background:#271b46a6;backdrop-filter:blur(4px)}
  .display{padding:15px 16px 13px}.display-top h1{font-size:18px}.stage{min-height:0;height:clamp(220px,62vw,295px);flex:none}.jar{width:min(71%,260px);margin-top:0}
  .spark{font-size:29px}.spark-right{font-size:22px}.spark-small{font-size:15px}
  .display-bottom p{font-size:12px}.shake{padding:6px 10px}.jar-label{font-size:16px;padding:6px 10px}
- .writing{border-left:0;border-top:1px solid #302644;padding:20px 20px 12px}.intro h2{font-size:39px}.intro p{font-size:14px;margin:7px 0 13px}
+ .writing{border-left:0;border-top:1px solid #302644;padding:20px 20px 12px}.intro{margin-bottom:20px}.intro h2{font-size:clamp(32px,8.4vw,39px)}.intro p{font-size:14px;margin-top:6px}
  .palette{margin-bottom:16px}.swatch{width:25px;height:25px}.swatches{gap:8px}
  .paper{min-height:123px;padding:14px 15px 8px}textarea{min-height:67px;font-size:20px;padding-top:5px}.tape{height:18px;width:63px;top:-8px}
  .toss{margin-top:15px;min-height:44px;padding:9px 13px}.save-status{margin-top:8px}
