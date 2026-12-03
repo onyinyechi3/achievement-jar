@@ -64,7 +64,8 @@ textarea::placeholder{color:#44334e96}
 dialog{max-width:min(90vw,410px);width:100%;border:0;padding:0;background:transparent;color:inherit;overflow:visible}
 dialog::backdrop{background:#271b46a6;backdrop-filter:blur(4px)}
 .read-paper{position:relative;padding:27px 26px 23px;transform:rotate(-3deg);border-radius:3px}
-.close{position:absolute;right:9px;top:9px;border:0;background:#fff7;border-radius:50%;width:36px;height:36px;font-size:24px;line-height:1}
+.close{-webkit-tap-highlight-color:transparent;position:absolute;right:9px;top:9px;border:0;background:#fff7;border-radius:50%;width:36px;height:36px;font-size:24px;line-height:1}
+#reader-title:focus{outline:none}
 #read-text{font:26px/1.35 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto}
 .read-again{background:#fff7;border:1px solid #35244975;border-radius:30px;font-size:13px;font-weight:800;padding:10px 14px}
 @media(max-width:750px){
