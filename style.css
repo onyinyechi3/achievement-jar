@@ -110,3 +110,5 @@ dialog::backdrop{background:#271b46a6;backdrop-filter:blur(4px)}
 dialog::backdrop{transition:background .22s,backdrop-filter .22s}
 dialog.exchanging::backdrop{background:#271b460f;backdrop-filter:none}
 .exchange-flight{width:clamp(54px,18vw,96px);height:clamp(34px,10vw,58px)}
+
+.return-flap{position:absolute;inset:50% 0 0;transform-origin:center top;pointer-events:none;background:linear-gradient(#ffffff35,#51324c20),var(--paper)}
