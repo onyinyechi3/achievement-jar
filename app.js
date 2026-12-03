@@ -208,7 +208,15 @@ async function keepJarInView() {
   }
 }
 
-async function flyReadNote(returning) {
+function makeReadFlyer() {
+  const flyer = document.createElement('div');
+  flyer.className = 'flight exchange-flight';
+  flyer.setAttribute('aria-hidden', 'true');
+  flyer.style.setProperty('--paper', colors[notes[lastRead].color][1]);
+  return flyer;
+}
+
+async function flyReadNote(returning, flyer = makeReadFlyer()) {
   const card = reader.getBoundingClientRect();
   const x = card.left + card.width / 2;
   const y = card.top + card.height / 2 - 8;
@@ -228,15 +236,48 @@ async function flyReadNote(returning) {
     ? [nearCard, {...aboveRim, offset: .45}, {...atRim, offset: .66}, inside]
     : [inside, {...atRim, offset: .28}, {...aboveRim, offset: .52}, nearCard];
 
-  const flyer = document.createElement('div');
-  flyer.className = 'flight exchange-flight';
-  flyer.setAttribute('aria-hidden', 'true');
-  flyer.style.setProperty('--paper', colors[notes[lastRead].color][1]);
-  Object.assign(flyer.style, {left: x + 'px', top: y + 'px'});
+  Object.assign(flyer.style, {left: x + 'px', top: y + 'px', visibility: ''});
   reader.append(flyer);
   try {
     await play(flyer, frames, 470);
   } finally {
+    flyer.remove();
+  }
+}
+
+async function returnReadNote() {
+  const flyer = makeReadFlyer();
+  flyer.style.visibility = 'hidden';
+  reader.append(flyer);
+
+  const compact = 'translateY(-8px) rotate(12deg) scale(' +
+    (flyer.offsetWidth / readPaper.offsetWidth) + ',' +
+    (flyer.offsetHeight / (readPaper.offsetHeight * .5)) + ') translateY(25%)';
+  const halfPaper = 'inset(0 0 50% 0)';
+  const flap = document.createElement('div');
+  flap.className = 'return-flap';
+  flap.setAttribute('aria-hidden', 'true');
+  readPaper.append(flap);
+  const turnFlap = flap.animate([
+    {transform: 'perspective(650px) rotateX(-90deg)', opacity: 0},
+    {opacity: 1, offset: .25},
+    {transform: 'perspective(650px) rotateX(-180deg)', opacity: 1}
+  ], {duration: 274, easing: 'ease-in-out', fill: 'forwards'});
+  const fold = readPaper.animate([
+    {transform: openCard, clipPath: 'inset(0 0 0 0)'},
+    {transform: openCard, clipPath: halfPaper, offset: .57, easing: 'ease-in-out'},
+    {transform: compact, clipPath: halfPaper}
+  ], {duration: 480, easing: 'ease-in-out', fill: 'forwards'});
+
+  try {
+    await fold.finished;
+    await moveLid(true);
+    readPaper.style.visibility = 'hidden';
+    await flyReadNote(true, flyer);
+  } finally {
+    fold.cancel();
+    turnFlap.cancel();
+    flap.remove();
     flyer.remove();
   }
 }
@@ -259,25 +300,7 @@ async function drawNote(returning) {
   try {
     await keepJarInView();
     reader.classList.add('exchanging');
-    if (returning) {
-      await play(readPaper, [
-        {transform: openCard},
-        {transform: halfFoldedCard, offset: .45},
-        {transform: foldedCard}
-      ], 320);
-
-      const holdFold = readPaper.animate(
-        [{transform: foldedCard}, {transform: foldedCard}],
-        {duration: 1, fill: 'both'}
-      );
-      try {
-        await moveLid(true);
-        readPaper.style.visibility = 'hidden';
-        await flyReadNote(true);
-      } finally {
-        holdFold.cancel();
-      }
-    }
+    if (returning) await returnReadNote();
 
     await moveLid(false);
     await play(jar, [0, -8, 8, -6, 3, 0].map((angle) => ({
