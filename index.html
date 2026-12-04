@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fffaf0">
+<meta name="theme-color" content="#fffefa">
 <title>Little Wins — Achievement Jar</title>
 <meta name="description" content="A little jar for the good stuff you did.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,21 +28,18 @@
       <span class="count" id="count" aria-live="polite">0 wins</span>
     </div>
     <div class="stage" id="stage">
-      <span class="spark spark-left" aria-hidden="true">✧</span>
-      <span class="spark spark-right" aria-hidden="true">✦</span>
-      <span class="spark spark-small" aria-hidden="true">✧</span>
       <div class="jar" id="jar">
         <div class="ground" aria-hidden="true"></div>
         <div class="glass-back" aria-hidden="true"></div>
         <div class="mouth" id="mouth" aria-hidden="true"></div>
         <div class="pile" id="pile" aria-hidden="true"></div>
         <div class="glass-front" aria-hidden="true"></div>
-        <button class="cork" id="cork" type="button" aria-label="Open cork lid" aria-pressed="false"></button>
+        <button class="cork" id="cork" type="button" aria-label="Open cork lid" aria-describedby="jar-hint" aria-pressed="false"></button>
         <span class="jar-label" aria-hidden="true">good stuff <b>♡</b></span>
       </div>
+      <p id="jar-hint" class="lid-hint">Tap to open</p>
     </div>
     <div class="display-bottom">
-      <p id="jar-hint">Tap the cork to open your jar.</p>
       <button id="shake" class="shake" type="button" disabled>Shake &amp; read</button>
     </div>
   </section>
