@@ -37,7 +37,7 @@ if (!storageAvailable) status.textContent = 'Browser storage is unavailable.';
 function setLid(open) {
   cork.setAttribute('aria-pressed', String(open));
   cork.setAttribute('aria-label', open ? 'Close cork lid' : 'Open cork lid');
-  byId('jar-hint').textContent = open ? 'Cork’s off!' : 'Tap the cork to open your jar.';
+  byId('jar-hint').textContent = open ? 'Tap to close' : 'Tap to open';
 }
 async function moveLid(open) {
   setLid(open);
